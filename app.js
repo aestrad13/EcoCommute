@@ -25,6 +25,7 @@ const rideCatalog = [
     to: "Downtown",
     toDetail: "Downtown Square",
     time: "7:30 AM",
+    durationMinutes: 20,
     seats: 3,
     price: 25,
     status: "confirmed",
@@ -42,6 +43,7 @@ const rideCatalog = [
     to: "North Zone",
     toDetail: "North Zone Offices",
     time: "8:00 AM",
+    durationMinutes: 28,
     seats: 2,
     price: 30,
     status: "pending",
@@ -59,10 +61,18 @@ const rideCatalog = [
     to: "Tech Park",
     toDetail: "Tech Park Tower A",
     time: "8:15 AM",
+    durationMinutes: 24,
     seats: 3,
     price: 25,
     status: "confirmed",
   },
+];
+
+const rideSortOptions = [
+  { id: "best", label: "Best Match" },
+  { id: "price", label: "Lowest Price" },
+  { id: "rating", label: "Top Rated" },
+  { id: "duration", label: "Shortest Trip" },
 ];
 
 const defaultState = {
@@ -75,6 +85,7 @@ const defaultState = {
     date: "May 20, 2024",
     time: "7:00 AM",
   },
+  rideSort: "best",
   tripsFilter: "upcoming",
   rating: 5,
   highlights: ["Punctuality"],
@@ -91,6 +102,38 @@ let toastTimer = null;
 
 function selectedRide() {
   return rideCatalog.find((ride) => ride.id === state.selectedRideId) ?? rideCatalog[0];
+}
+
+function sortLabel(sortId) {
+  return rideSortOptions.find((option) => option.id === sortId)?.label ?? "Best Match";
+}
+
+function rideArrivalTime(ride) {
+  const [rawHour, rawMinute] = ride.time.split(" ");
+  const [hourPart, minutePart] = rawHour.split(":").map(Number);
+  const isPm = rawMinute === "PM";
+  const baseDate = new Date(2024, 4, 20, isPm && hourPart !== 12 ? hourPart + 12 : hourPart === 12 && !isPm ? 0 : hourPart, minutePart);
+  baseDate.setMinutes(baseDate.getMinutes() + ride.durationMinutes);
+
+  return baseDate.toLocaleTimeString("en-US", {
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
+
+function sortedRides() {
+  const rides = [...rideCatalog];
+
+  switch (state.rideSort) {
+    case "price":
+      return rides.sort((left, right) => left.price - right.price || right.rating - left.rating);
+    case "rating":
+      return rides.sort((left, right) => right.rating - left.rating || left.price - right.price);
+    case "duration":
+      return rides.sort((left, right) => left.durationMinutes - right.durationMinutes || left.price - right.price);
+    default:
+      return rides;
+  }
 }
 
 function currentTrips() {
@@ -266,7 +309,11 @@ function rideCard(ride) {
       </div>
       <div class="summary-row">
         <span class="tiny-copy">${ride.time}</span>
+        <span class="tiny-copy">${ride.durationMinutes} min</span>
+      </div>
+      <div class="summary-row">
         <span class="tiny-copy">${ride.seats} seats available</span>
+        <span class="mini-pill">${sortLabel(state.rideSort) === "Best Match" ? "Suggested" : sortLabel(state.rideSort)}</span>
       </div>
     </article>
   `;
@@ -417,6 +464,7 @@ function renderSearch() {
 }
 
 function renderRides() {
+  const rides = sortedRides();
   return `
     <section class="screen">
       <div class="top-nav center-title">
@@ -425,12 +473,33 @@ function renderRides() {
           <h2 class="screen-title" style="font-size: 1.45rem; text-align: center;">Available Rides</h2>
           <p class="tiny-copy" style="margin: 4px 0 0; text-align: center;">${state.search.date} · ${state.search.time}</p>
         </div>
-        <button class="nav-action" data-action="toast" data-message="Filters are visual only in this prototype." aria-label="Open filters">${icon("filter")}</button>
+        <button class="nav-action" data-action="toast" data-message="Use the sort options below to reorder the ride list." aria-label="Open filters">${icon("filter")}</button>
       </div>
 
-      <p class="screen-subtitle" style="margin-bottom: 16px;">We found 6 rides for you.</p>
+      <div class="sort-panel">
+        <div class="summary-row">
+          <div>
+            <div class="sort-label">Sort by</div>
+            <div class="tiny-copy">Try price, rating, or shortest route.</div>
+          </div>
+          <div class="mini-pill">${sortLabel(state.rideSort)}</div>
+        </div>
+        <div class="sort-chip-row" role="tablist" aria-label="Sort rides">
+          ${rideSortOptions
+            .map(
+              (option) => `
+                <button class="sort-chip ${state.rideSort === option.id ? "active" : ""}" data-action="sort-rides" data-sort="${option.id}">
+                  ${option.label}
+                </button>
+              `,
+            )
+            .join("")}
+        </div>
+      </div>
+
+      <p class="screen-subtitle" style="margin-bottom: 16px;">We found ${rides.length} rides for you.</p>
       <div class="ride-list">
-        ${rideCatalog.map(rideCard).join("")}
+        ${rides.map(rideCard).join("")}
       </div>
       ${bottomNav("rides")}
     </section>
@@ -463,7 +532,7 @@ function renderDetails() {
             <div style="margin-top: 6px; font-weight: 600;">${ride.fromDetail}</div>
           </div>
           <div class="timeline-item">
-            <div class="tiny-copy">${ride.time === "7:30 AM" ? "7:50 AM" : "8:20 AM"}</div>
+            <div class="tiny-copy">${rideArrivalTime(ride)}</div>
             <div style="margin-top: 6px; font-weight: 600;">${ride.toDetail}</div>
           </div>
         </div>
@@ -471,6 +540,7 @@ function renderDetails() {
         <div class="detail-stack">
           <div class="icon-line">${icon("seat")} <span>${ride.seats} seats available</span></div>
           <div class="icon-line">${icon("money")} <span>$${ride.price} MXN per seat</span></div>
+          <div class="icon-line">${icon("clock")} <span>${ride.durationMinutes} min trip duration</span></div>
           <div class="icon-line">${icon("message")} <span>Cash or in-app payment</span></div>
         </div>
       </div>
@@ -792,6 +862,12 @@ document.addEventListener("click", (event) => {
 
   if (action === "trip-filter") {
     state.tripsFilter = trigger.dataset.filter;
+    render();
+    return;
+  }
+
+  if (action === "sort-rides") {
+    state.rideSort = trigger.dataset.sort;
     render();
     return;
   }

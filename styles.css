@@ -790,6 +790,58 @@ body::after {
   font-size: 0.9rem;
 }
 
+.sort-panel {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 14px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-card);
+}
+
+.sort-label {
+  font-size: 0.84rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--green-600);
+  font-weight: 800;
+}
+
+.sort-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sort-chip {
+  border: 1px solid rgba(20, 109, 68, 0.12);
+  background: rgba(242, 248, 243, 0.9);
+  color: var(--muted);
+  padding: 9px 12px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 180ms ease, border-color 180ms ease, color 180ms ease, transform 180ms ease;
+}
+
+.sort-chip:hover,
+.sort-chip:focus-visible {
+  outline: none;
+  transform: translateY(-1px);
+  border-color: rgba(19, 136, 84, 0.22);
+  color: var(--text);
+}
+
+.sort-chip.active {
+  background: linear-gradient(180deg, #188850 0%, #0e6b42 100%);
+  border-color: transparent;
+  color: #fff;
+}
+
 .ride-list,
 .trip-list,
 .stats-grid,
