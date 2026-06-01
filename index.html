@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EcoCommute Prototype</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="prototype-shell">
+      <section class="story-panel">
+        <div class="brand-block">
+          <div class="brand-mark">
+            <span class="brand-leaf"></span>
+            <span class="brand-wheel"></span>
+          </div>
+          <div>
+            <p class="eyebrow">Prototype demo</p>
+            <h1>EcoCommute</h1>
+          </div>
+        </div>
+
+        <p class="story-copy">
+          A lightweight ride-sharing concept for students and employees who want
+          to save money, reduce emissions, and coordinate daily commutes.
+        </p>
+
+        <div class="story-card">
+          <p class="story-label">Flow</p>
+          <div id="flow-steps" class="flow-steps" aria-label="Prototype screens"></div>
+        </div>
+
+        <div class="story-card">
+          <p class="story-label">How to use</p>
+          <p class="story-note">
+            Tap through the phone screens. The experience is intentionally
+            simple, with mocked data and just enough logic to communicate the
+            product idea.
+          </p>
+        </div>
+      </section>
+
+      <section class="phone-frame" aria-label="EcoCommute mobile prototype">
+        <div class="phone-notch"></div>
+        <div class="phone-screen">
+          <header class="status-bar">
+            <span>9:41</span>
+            <div class="status-icons" aria-hidden="true">
+              <span class="signal-bars"></span>
+              <span class="wifi-icon"></span>
+              <span class="battery-icon"></span>
+            </div>
+          </header>
+
+          <div id="screen-root" class="screen-root"></div>
+          <div id="toast" class="toast" role="status" aria-live="polite"></div>
+        </div>
+      </section>
+    </main>
+
+    <script src="./app.js" defer></script>
+  </body>
+</html>
